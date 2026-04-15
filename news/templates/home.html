@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+      integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2"
+      crossorigin="anonymous"
+    />
+    <title>{% block title %} AI FALSE NEWS PREDICTER {% endblock %}</title>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <a class="navbar-brand" href="#">News</a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-toggle="collapse"
+        data-target="#navbarNavDropdown"
+        aria-controls="navbarNavDropdown"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav">
+          <li class="nav-item active">
+            <a class="nav-link" href="{{ url_for('home_page') }}"
+              >Home <span class="sr-only">(current)</span></a
+            >
+          </li>
+        </ul>
+        {% if current_user.is_authenticated %}
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('about_page') }}">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('about_page') }}">Learn</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('about_page') }}">Images</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('about_page') }}">Download</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link">Welcome, {{ current_user.username }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('logout_page') }}">Logout</a>
+          </li>
+        </ul>
+        {% else %}
+        <ul class="navbar-nav">
+          <li>
+            <a class="nav-link" href="{{ url_for('login_page') }}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('register_page') }}"
+              >Sign up</a
+            >
+          </li>
+        </ul>
+        {% endif %}
+      </div>
+    </nav>
+
+    <main>
+      <h1>How can I help you?</h1>
+
+      <div class="search-container">
+        <form id="chat-form">
+          <input
+            type="text"
+            id="user-input"
+            class="search-input"
+            placeholder="Ask AI about news..."
+            required
+          />
+        </form>
+      </div>
+      <div id="chat-box"></div>
+      <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const userMessage = input.value.trim();
+          if (!userMessage) return;
+
+          chatBox.innerHTML += `<div class="user-msg">You: ${userMessage}</div>`;
+          input.value = "";
+
+          const res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userMessage }),
+          });
+
+          const data = await res.json();
+          chatBox.innerHTML += `<div class="bot-msg">AI: ${data.reply}</div>`;
+          chatBox.scrollTop = chatBox.scrollHeight;
+        });
+      </script>
+
+      <button id="clear-chat-btn">Clear Chat</button>
+      <script>
+        const clearBtn = document.getElementById("clear-chat-btn");
+        clearBtn.addEventListener("click", async () => {
+          await fetch("/clear_chat", { method: "POST" });
+          chatBox.innerHTML = "";
+        });
+      </script>
+    </main>
+
+    <footer>
+      <p>
+        By messaging FalseNEWS, an AI chatbot, you agree to our
+        <a href="#">Terms</a> and have read our <a href="#">Privacy Policy</a>.
+        See <a href="#">Cookie Preferences</a>.
+      </p>
+    </footer>
+
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+    <script
+      src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+      integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
+      integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #ffffff;
+      color: #0d0d0d;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .highlight-link {
+      color: #000;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    *chat-box{
+      display: flex;
+      width: 50%;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+      color: #202123;
+    }
+
+    .search-container {
+      width: 100%;
+      max-width: 750px;
+      background-color: #f4f4f4;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .search-container:focus-within {
+      background-color: #fff;
+      border-color: #d1d5db;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      outline: none;
+      color: #333;
+      font-family: "Inter", sans-serif;
+      resize: none;
+      min-height: 24px;
+    }
+
+    .search-input::placeholder {
+      color: #8e8ea0;
+    }
+
+    .search-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #chat-box {
+      margin-top: 15px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .user-msg {
+      background: #d1e7dd;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 5px 0;
+    }
+
+    .bot-msg {
+      background: #f8d7da;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 5px 0;
+    }
+
+    .tool-group-left {
+      display: flex;
+      gap: 8px;
+    }
+
+
+    footer {
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #8e8ea0;
+    }
+
+    footer a {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .header-center {
+        display: none;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      .tool-group-left {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</html>
