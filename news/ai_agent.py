@@ -58,7 +58,6 @@ def chat(user_input):
     # user_message = data.get("message", "")
 
     # Convert history to LangChain format
-    # Cheking for format
     langchain_history = []
     for item in chat_history:
         if item['role'] == 'user':
@@ -70,6 +69,7 @@ def chat(user_input):
     response = chain.invoke({"input": user_input, "history": langchain_history})
 
     response_text = str(response)
+    print(response_text)
     
     # Update history
     chat_history.append({'role': 'user', 'content': user_input})
