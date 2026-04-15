@@ -58,6 +58,7 @@ def chat(user_input):
     # user_message = data.get("message", "")
 
     # Convert history to LangChain format
+    # Cheking for format
     langchain_history = []
     for item in chat_history:
         if item['role'] == 'user':
